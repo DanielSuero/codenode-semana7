@@ -1,0 +1,52 @@
+---
+const { titulo, descripcion, tecnologias, slug } = Astro.props;
+---
+
+<div class="tarjeta">
+    <h2>{titulo}</h2>
+    <p>{descripcion}</p>
+    {tecnologias && tecnologias.length > 0 && (
+        <p><strong>Tecnologías:</strong> {tecnologias.join(', ')}</p>
+    )}
+    <a href={`/proyectos/${slug}`} class="boton-ver">Ver proyecto</a>
+</div>
+
+<style>
+    .tarjeta {
+        border: 1px solid #ddd;
+        padding: 15px;
+        margin-bottom: 15px;
+        border-radius: 5px;
+        background-color: #f9f9f9;
+        transition: box-shadow 0.3s ease, transform 0.3s ease;
+    }
+    
+    .tarjeta:hover {
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        transform: translateY(-2px);
+    }
+    
+    .tarjeta h2 {
+        margin-top: 0;
+        color: #333;
+    }
+    
+    .tarjeta p {
+        color: #666;
+        margin: 10px 0;
+    }
+    
+    .boton-ver {
+        display: inline-block;
+        background-color: #007bff;
+        color: white;
+        padding: 8px 15px;
+        border-radius: 4px;
+        text-decoration: none;
+        transition: background-color 0.3s ease;
+    }
+    
+    .boton-ver:hover {
+        background-color: #0056b3;
+    }
+</style>

@@ -1,0 +1,125 @@
+---
+import ProjectCard from '../components/ProjectCard.astro';
+import { fetchProyectosDeWordPress } from '../lib/wordpress';
+
+// Intentamos obtener los proyectos de WordPress
+// Si fallan (WordPress apagado), usamos datos de fallback
+let proyectos: any[] = [];
+let conexionExitosa = true;
+
+try {
+    const proyectosWordPress = await fetchProyectosDeWordPress();
+    
+    if (proyectosWordPress.length > 0) {
+        // Transformar datos de WordPress al formato que espera ProjectCard
+        proyectos = proyectosWordPress.map(p => ({
+            slug: p.slug,
+            titulo: p.titulo,
+            descripcion: p.descripcion,
+            tecnologias: ['WordPress'], // En WordPress, podrías agregar un campo de tecnologías
+            contenido: p.contenido,
+        }));
+    } else {
+        // No hay proyectos en WordPress, pero la conexión podría estar bien
+        conexionExitosa = false;
+    }
+} catch (error) {
+    console.error('Error al conectar con WordPress:', error);
+    conexionExitosa = false;
+}
+
+// Datos de fallback si WordPress no funciona
+const proyectosFallback = [
+    {
+        slug: 'proyecto-1',
+        titulo: 'Calculadora Simple',
+        descripcion: 'Una calculadora hecha con HTML, CSS y JavaScript.',
+        tecnologias: ['HTML', 'CSS', 'JavaScript']
+    },
+    {
+        slug: 'proyecto-2',
+        titulo: 'Lista de Tareas',
+        descripcion: 'Aplicación para guardar tareas por hacer.',
+        tecnologias: ['Astro', 'CSS']
+    }
+];
+
+// Si no obtuvimos proyectos de WordPress, usamos fallback
+if (proyectos.length === 0) {
+    proyectos = proyectosFallback;
+}
+---
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Proyectos</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        nav {
+            background-color: #333;
+            padding: 10px;
+            margin-bottom: 20px;
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-right: 15px;
+        }
+        nav a:hover {
+            text-decoration: underline;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="/">Inicio</a>
+        <a href="/sobre-mi">Sobre mí</a>
+        <a href="/proyectos">Proyectos</a>
+    </nav>
+
+    <div class="container">
+        <h1>Mis Proyectos</h1>
+        <p>Estos son algunos de los proyectos en los que he trabajado:</p>
+        
+        {!conexionExitosa && (
+            <div style="background-color: #fff3cd; border: 1px solid #ffc107; padding: 12px; border-radius: 4px; margin-bottom: 20px; color: #856404;">
+                ⚠️ <strong>Nota:</strong> Mostrando datos de demostración. WordPress no está disponible en este momento.
+            </div>
+        )}
+        
+        {proyectos.length > 0 ? (
+            <div>
+                {/* Renderizamos los proyectos usando el componente ProjectCard */}
+                {proyectos.map((proyecto) => (
+                    <ProjectCard 
+                        titulo={proyecto.titulo}
+                        descripcion={proyecto.descripcion}
+                        tecnologias={proyecto.tecnologias}
+                        slug={proyecto.slug}
+                    />
+                ))}
+            </div>
+        ) : (
+            <div style="padding: 20px; text-align: center; background-color: #f9f9f9; border-radius: 4px;">
+                <p>No hay proyectos disponibles en este momento.</p>
+            </div>
+        )}
+    </div>
+</body>
+</html>
